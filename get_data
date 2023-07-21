@@ -1,0 +1,43 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Created on Tue Jun 13 12:32:24 2023
+
+@author: aascontrol
+"""
+
+import paho.mqtt.client as mqtt
+
+# MQTT broker settings
+broker_address = "10.20.20.30" #"10.20.21.30"  # Replace with your MQTT broker address
+broker_port = 1883  # Replace with your MQTT broker port
+topic = "device/ALP002/21040059/metrics/inst"  # Replace with the topic you want to subscribe to
+
+# MQTT event callbacks
+def on_connect(client, userdata, flags, rc):
+    print("Connected to MQTT broker with result code " + str(rc))
+    client.subscribe(topic)
+
+def on_message(client, userdata, msg):
+    print("Received message: " + str(msg.payload.decode("utf-8")))
+
+def on_disconnect(client, userdata, rc):
+    print("Disconnected from MQTT broker with result code " + str(rc))
+
+# Create an MQTT client instance
+client = mqtt.Client()
+
+
+# Set the connection timeout (in seconds)
+client.connect_timeout = 20  # Adjust the value as needed
+
+# Set the event callbacks
+client.on_connect = on_connect
+client.on_message = on_message
+client.on_disconnect = on_disconnect
+
+# Connect to the MQTT broker
+client.connect(broker_address, broker_port)
+
+# Start the MQTT client loop (this will run forever)
+client.loop_forever()
