@@ -112,6 +112,9 @@ while True:
     
     df_total = pd.concat([df_total, df1], ignore_index=True)
     print(df_total)
+    
+    # get outdoor temp from CAO met
+    runcell(0, '/home/aascontrol/control_algo/cao_met_data')
 
     #%% # East - top : 19, 17, 12 
     
@@ -121,7 +124,6 @@ while True:
     for i in [12, 17, 19]:
         
         indexPositions = np.where(installation.Position==i)[0]
-        
         
         for ind in indexPositions:
         #ind = indexPositions[0]
@@ -146,13 +148,11 @@ while True:
                     TEMPeratur.append(temp[-1])        
     
     
-    #%% control logic outdoor conditions
-    
-    runcell(0, '/home/aascontrol/control_algo/cao_met_data')
+    #% control logic outdoor conditions
     
     #if np.average(TeSUrface)  
     
-    if np.average(TEMPeratur) > ds1.AirTC_Avg[-1]:   # average inside air temp > outdoor air temp
+    if np.average(TEMPeratur) > ds.AirTC_Avg[-1]:   # average inside air temp > outdoor air temp
         port.open_valve(slave_address=slave_address_299)      
         open_msg_1=port.client.receive(10)
         print(open_msg_1, open_msg_1.hex()) 
@@ -161,12 +161,141 @@ while True:
         close_msg_1=port.client.receive(10)
         print(close_msg_1, close_msg_1.hex())
 
+    #%% # East - bottom : 13, 14, 15, 16, 18 
+    
+    TeSUrface = []
+    TEMPeratur = []
+    
+    for i in [13, 14, 15, 16, 18]:
+        
+        indexPositions = np.where(installation.Position==i)[0]
+        
+        for ind in indexPositions:
+        #ind = indexPositions[0]
+        
+            name = installation.Name[ind]
+            
+            if 'TeSUrface' in name:
+            
+                temp = df_total[name].values
+                
+                if temp[-1]==None:
+                    TeSUrface.append(0)
+                else:
+                    TeSUrface.append(temp[-1])
+            if 'TEMPeratur' in name:
+            
+                temp = df_total[name].values
+                
+                if temp[-1]==None:
+                    TEMPeratur.append(0)
+                else:
+                    TEMPeratur.append(temp[-1])        
+    
+    
+    #% control logic outdoor conditions
+    
+    #if np.average(TeSUrface)  
+    
+    if np.average(TEMPeratur) > ds.AirTC_Avg[-1]:   # average inside air temp > outdoor air temp
+        port.open_valve(slave_address=slave_address_278)      
+        open_msg_1=port.client.receive(10)
+        print(open_msg_1, open_msg_1.hex()) 
+    else:
+        port.close_valve(slave_address=slave_address_278)
+        close_msg_1=port.client.receive(10)
+        print(close_msg_1, close_msg_1.hex())
 
-
-
-[]
-
-
+    #%% # South - top : 1, 2, 3, 4, 5, 7
+    
+    TeSUrface = []
+    TEMPeratur = []
+    
+    for i in [1, 2, 3, 4, 5, 7]:
+        
+        indexPositions = np.where(installation.Position==i)[0]
+        
+        for ind in indexPositions:
+        #ind = indexPositions[0]
+        
+            name = installation.Name[ind]
+            
+            if 'TeSUrface' in name:
+            
+                temp = df_total[name].values
+                
+                if temp[-1]==None:
+                    TeSUrface.append(0)
+                else:
+                    TeSUrface.append(temp[-1])
+            if 'TEMPeratur' in name:
+            
+                temp = df_total[name].values
+                
+                if temp[-1]==None:
+                    TEMPeratur.append(0)
+                else:
+                    TEMPeratur.append(temp[-1])        
+    
+    
+    #% control logic outdoor conditions
+    
+    #if np.average(TeSUrface)  
+    
+    if np.average(TEMPeratur) > ds.AirTC_Avg[-1]:   # average inside air temp > outdoor air temp
+        port.open_valve(slave_address=slave_address_288)      
+        open_msg_1=port.client.receive(10)
+        print(open_msg_1, open_msg_1.hex()) 
+    else:
+        port.close_valve(slave_address=slave_address_288)
+        close_msg_1=port.client.receive(10)
+        print(close_msg_1, close_msg_1.hex())
+        
+        
+    #%% # South - bottom : 6, 8
+    
+    TeSUrface = []
+    TEMPeratur = []
+    
+    for i in [6, 8]:
+        
+        indexPositions = np.where(installation.Position==i)[0]
+        
+        for ind in indexPositions:
+        #ind = indexPositions[0]
+        
+            name = installation.Name[ind]
+            
+            if 'TeSUrface' in name:
+            
+                temp = df_total[name].values
+                
+                if temp[-1]==None:
+                    TeSUrface.append(0)
+                else:
+                    TeSUrface.append(temp[-1])
+            if 'TEMPeratur' in name:
+            
+                temp = df_total[name].values
+                
+                if temp[-1]==None:
+                    TEMPeratur.append(0)
+                else:
+                    TEMPeratur.append(temp[-1])        
+    
+    
+    #% control logic outdoor conditions
+    
+    #if np.average(TeSUrface)  
+    
+    if np.average(TEMPeratur) > ds.AirTC_Avg[-1]:   # average inside air temp > outdoor air temp
+        port.open_valve(slave_address=slave_address_298)      
+        open_msg_1=port.client.receive(10)
+        print(open_msg_1, open_msg_1.hex()) 
+    else:
+        port.close_valve(slave_address=slave_address_298)
+        close_msg_1=port.client.receive(10)
+        print(close_msg_1, close_msg_1.hex())        
 
 # stations = Stations()
 # # set buildings' coordinates 

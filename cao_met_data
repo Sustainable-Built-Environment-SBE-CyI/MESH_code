@@ -23,7 +23,10 @@ def check_for_conversion(d,field_names):
 def csv2dataset(data, TimeFormat, field_names, echo):
     n  = datetime.datetime.now()
     #convert into pandas dataframe
-    d = pd.DataFrame(data, columns = field_names)
+    #d = pd.DataFrame(data, columns = field_names)
+    d = pd.DataFrame(columns = field_names)
+    d.loc[0] = data
+    
     d.index = pd.to_datetime(d.TimeStamp)
     d = d.rename(columns={'TimeStamp': 'time'})
     
@@ -131,9 +134,8 @@ ds1 , skipped        = csv2dataset(data,TimeFormat, field_names, echo)
 
 
 
-
-L = 200
-ds = ds1.sel(time=slice(ds1.time[-L], ds1.time[-1]))
+#L = 200
+#ds = ds1.sel(time=slice(ds1.time[-L], ds1.time[-1]))
 
 #%%
 
