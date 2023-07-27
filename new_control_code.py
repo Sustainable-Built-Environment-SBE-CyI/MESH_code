@@ -20,7 +20,11 @@ from datetime import datetime, timedelta, date
 #from pymodbus.client import ModbusSerialClient
 from pymodbus3.client.sync import ModbusSerialClient
 
+from cao_met_data import *
+
 from mesh_control_api import control_api
+
+
 
 # Define the default modbus address of  Belimo actuator
 port = control_api()
@@ -60,6 +64,8 @@ columns = ["Temperature", "RelHumidity",
            "8TeSUrface", "8INsideTEmp", "8AIrSpeed",
            "timestamp"]
 
+col_act = ["Actuator1", "Actuator2", "Actuator3", "Actuator4", "Actuator5", "Actuator6", "Actuator7", "Actuator8", "timestamp"]
+
 #%% load real-time data in a dataframe
 
 # Flag to track if the code has been executed
@@ -71,6 +77,9 @@ if not is_executed:
     print("This code will execute only once.")
     df_total = pd.DataFrame(columns=columns)
     df1 = pd.DataFrame(columns=columns)
+    
+    df_total_act = pd.DataFrame(columns=col_act)
+    df_act = pd.DataFrame(columns=col_act)
     # Update the flag to indicate that the code has been executed
     is_executed = True
     
@@ -111,10 +120,17 @@ while True:
     df1.loc[0] = data
     
     df_total = pd.concat([df_total, df1], ignore_index=True)
+    
+    df_total.to_csv('sensor_measurements.csv')
+    
     print(df_total)
     
     # get outdoor temp from CAO met
-    runcell(0, '/home/aascontrol/control_algo/cao_met_data')
+    # runcell(0, '/home/aascontrol/mesh_control_algo/cao_met_data')
+    
+    ds = get_cao_met_data()
+    
+    actuator=[0]*8
 
     #%% # East - top : 19, 17, 12 
     
@@ -156,10 +172,12 @@ while True:
         port.open_valve(slave_address=slave_address_299)      
         open_msg_1=port.client.receive(10)
         print(open_msg_1, open_msg_1.hex()) 
+        actuator[slave_address_299-1]= 1
     else:
         port.close_valve(slave_address=slave_address_299)
         close_msg_1=port.client.receive(10)
         print(close_msg_1, close_msg_1.hex())
+        actuator[slave_address_299-1]= 0
 
     #%% # East - bottom : 13, 14, 15, 16, 18 
     
@@ -200,11 +218,14 @@ while True:
     if np.average(TEMPeratur) > ds.AirTC_Avg[-1]:   # average inside air temp > outdoor air temp
         port.open_valve(slave_address=slave_address_278)      
         open_msg_1=port.client.receive(10)
-        print(open_msg_1, open_msg_1.hex()) 
+        print(open_msg_1, open_msg_1.hex())
+        actuator[slave_address_278-1]= 1
+        
     else:
         port.close_valve(slave_address=slave_address_278)
         close_msg_1=port.client.receive(10)
         print(close_msg_1, close_msg_1.hex())
+        actuator[slave_address_278-1]= 0
 
     #%% # South - top : 1, 2, 3, 4, 5, 7
     
@@ -246,10 +267,12 @@ while True:
         port.open_valve(slave_address=slave_address_288)      
         open_msg_1=port.client.receive(10)
         print(open_msg_1, open_msg_1.hex()) 
+        actuator[slave_address_288-1]= 1
     else:
         port.close_valve(slave_address=slave_address_288)
         close_msg_1=port.client.receive(10)
         print(close_msg_1, close_msg_1.hex())
+        actuator[slave_address_288-1]= 0
         
         
     #%% # South - bottom : 6, 8
@@ -292,11 +315,24 @@ while True:
         port.open_valve(slave_address=slave_address_298)      
         open_msg_1=port.client.receive(10)
         print(open_msg_1, open_msg_1.hex()) 
+        actuator[slave_address_298-1]= 1
     else:
         port.close_valve(slave_address=slave_address_298)
         close_msg_1=port.client.receive(10)
-        print(close_msg_1, close_msg_1.hex())        
+        print(close_msg_1, close_msg_1.hex())  
+        actuator[slave_address_298-1]= 0
 
+    data_actuator = np.array(actuator)
+    data_actuator = np.append(data_actuator, inst_data['time'])
+    df_act.loc[0] = data_actuator
+    
+    df_total_act = pd.concat([df_total_act, df_act], ignore_index=True)
+    
+    df_total_act.to_csv('control_commands.csv')
+    
+    print(df_total_act)
+    
+    
 # stations = Stations()
 # # set buildings' coordinates 
 # #| Cypriot Pilot Buildings: CYI, Nicosia, Building coordinates 35.1414598117012, 33.37997421169489

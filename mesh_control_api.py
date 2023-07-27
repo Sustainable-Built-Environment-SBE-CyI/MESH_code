@@ -5,6 +5,8 @@ Created on Sat Apr  1 13:38:24 2023
 
 @author: aascontrol
 """
+#from pymodbus.client import ModbusSerialClient
+from pymodbus3.client.sync import ModbusSerialClient
 
 
 NONE = 0

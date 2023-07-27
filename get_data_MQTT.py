@@ -6,6 +6,7 @@ Created on Tue Jun 13 13:00:25 2023
 @author: aascontrol
 """
 import json
+import csv
 import paho.mqtt.client as mqtt
 
 # MQTT broker settings
@@ -32,6 +33,8 @@ def on_message(client, userdata, msg):
 
     # Convert the dictionary to JSON
     json_data = json.dumps(message_data)
+    
+    
 
     # Save the JSON data to a file
     with open("mqtt_messages.json", "a") as file:
