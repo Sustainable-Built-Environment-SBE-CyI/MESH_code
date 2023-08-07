@@ -99,7 +99,46 @@ def find_constant(ds, varname, tol=0.01, min_dist=3):
 
 
 def fetch(_user,_password,sensor,db, echo):
-#ds = ds1.sel(time=slice(ds1.time[-L], ds1.time[-1]))
+   data , field_names  = fetchData(_user, _password, sensor,db, echo)
+   ds , skipped        = csv2dataset(data,TimeFormat, field_names, echo) 
+   
+   return ds
+
+
+def get_cao_met_data():
+    
+    echo                = True
+    TimeFormat          = '%Y-%m-%d %H:%M:%S'
+    _user, _password    = 'ppapadop', 'pp@p@d0p'
+    #_user, _password    = 'caouser', 'amster46'
+    
+    db                  = 'cyi'
+    #db = 'other'
+    sensor              = 'PICARRO_CH4'
+    sensor              = 'CampellMeteo'
+    #sensor              = 'TEOM1405'
+    #station_name        = 'AE33VI_074_L0'
+    #station_name        = 'AE33PM1_562_L0'
+    #station_name        = 'AE33PM1_538_L0'
+    #station_name        = 'ACSM'
+    #sensor        = 'DoM_AllStAPI'
+    #station_name = 'dli_ineia'
+    
+    #------------------------------------------------------------------------------
+    
+    
+    
+    #_user, _password    = 'caouser', 'amster46'
+    #db = 'other'
+    #sensor = 'DoM_AllStAPI'
+    
+    sensor              = 'CampellMeteo'
+    
+    
+    data , field_names  = fetchData(_user, _password, sensor,db, echo)
+    ds1 , skipped        = csv2dataset(data,TimeFormat, field_names, echo)
+
+    return ds1
 
 #%%
 
@@ -230,5 +269,4 @@ def fetch(_user,_password,sensor,db, echo):
     
 #     plt.show()
     
-    
-    
+        

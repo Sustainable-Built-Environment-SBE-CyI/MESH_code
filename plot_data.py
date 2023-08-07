@@ -44,7 +44,7 @@ df_a = pd.read_csv('control_commands.csv')
  #%% # East - top : 19, 17, 12 
 
 
-fig, axes = plt.subplots(nrows=2, ncols=1, figsize=(12, 5))
+fig, axes = plt.subplots(nrows=2, ncols=1, figsize=(9, 9))
 
 # Step 4: Plot your data on each subplot
 for i in [12, 17, 19]:
@@ -52,47 +52,32 @@ for i in [12, 17, 19]:
     for ind in indexPositions:
     #ind = indexPositions[0]
         name = installation.Name[ind]
-        if 'TEMPeratur' in name:              
-            axes[0].plot(df_m.timestamp, df_m[name], label=name, color='blue')
-
-axes[1].plot(df_a.timestamp, df_a['Actuator4'], label='Actuator4', color='green')
-
-# Step 5: Customize the appearance (optional)
+        if 'TEMPeratur' in name:
+           df_m.plot(ax=axes[0], x='timestamp', y=name, label=name, color='blue')              
 axes[0].set_title('Air Temperature')
-axes[0].set_xlabel('Time (UTC)')
-axes[0].set_ylabel('(Celsious)')
+axes[0].set_xticks([])
+#axes[0].set_xlabel('Time (UTC)')
+axes[0].set_ylabel('($^o$C)')
 axes[0].legend()
 
+
+df_a.plot(ax=axes[1], x='timestamp', y='Actuator4', label='Actuator4', color='green')
 axes[1].set_title('Actuator state')
 axes[1].set_xlabel('Time (UTC)')
-
 axes[1].set_ylabel('')
+axes[1].set_yticks([0, 1])
+axes[1].set_yticklabels(['Closed','Open'])
 axes[1].legend()
 
 axes[0].tick_params(axis='x', labelrotation=90)
 axes[1].tick_params(axis='x', labelrotation=90)
 
 # Step 6: Display the figure
+plt.title()
 plt.tight_layout()  # To avoid overlapping labels
 plt.show()
+
     
 
 #plt.ylim([-3, 3])
 #plt.yticks([-3, -2, -1, 0, 1, 2, 3])
-
-
-#% control logic outdoor conditions
-
-#if np.average(TeSUrface)  
-
-if np.average(TEMPeratur) > ds.AirTC_Avg[-1]:   # average inside air temp > outdoor air temp
-    port.open_valve(slave_address=slave_address_299)      
-    open_msg_1=port.client.receive(10)
-    print(open_msg_1, open_msg_1.hex()) 
-    actuator[slave_address_299-1]= 1
-else:
-    port.close_valve(slave_address=slave_address_299)
-    close_msg_1=port.client.receive(10)
-    print(close_msg_1, close_msg_1.hex())
-    actuator[slave_address_299-1]= 0
-

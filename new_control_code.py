@@ -62,7 +62,7 @@ columns = ["Temperature", "RelHumidity",
            "6TEMPeratur", "6INsideTEmp", "6AIrSpeed",
            "7TEMPeratur", "7INsideTEmp", "7AIrSpeed",
            "8TeSUrface", "8INsideTEmp", "8AIrSpeed",
-           "timestamp"]
+           "timestamp", 'AirTC_Avg']
 
 col_act = ["Actuator1", "Actuator2", "Actuator3", "Actuator4", "Actuator5", "Actuator6", "Actuator7", "Actuator8", "timestamp"]
 
@@ -114,8 +114,10 @@ while True:
     # Rest of your code
     
     data = np.array(np.transpose(inst_data['inst']))
-                    
+                
     data = np.append(data, inst_data['time'])
+    
+    data= np.append(data, ds.AirTC_Avg.values[0])
     
     df1.loc[0] = data
     
@@ -164,7 +166,7 @@ while True:
                     TEMPeratur.append(temp[-1])        
     
     
-    #% control logic outdoor conditions
+    #% control logic based on outdoor conditions
     
     #if np.average(TeSUrface)  
     
